@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>滋滋鐵板漢堡王｜美式漢堡料理模擬器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="diner-shell">
+    <!-- Start / Kitchen Intro Screen -->
+    <section class="start-screen diner-panel" id="startScreen">
+      <div class="start-top">
+        <span class="diner-badge">🍔 美式料理模擬器 · SIZZLE BURGER SIM</span>
+        <button class="diner-btn btn-sm" id="btnStartMute">🔊 音效開</button>
+      </div>
+
+      <div class="start-hero">
+        <div class="hero-copy">
+          <h1 class="diner-title">滋滋鐵板漢堡王</h1>
+          <p class="hero-story">
+            歡迎來到街角的美式漢堡餐車！在這裡，每一塊漢堡肉都必須由你親手放上鐵板、
+            掌握火候適時<strong>翻面煎烤</strong>；同時還要顧好<strong>金黃脆薯油炸鍋</strong>與<strong>氣泡飲料機</strong>，
+            再依照客人的客製化點單，從下層麵包開始一層層堆出最誘人的立體大漢堡！
+          </p>
+
+          <div class="workflow-steps">
+            <div class="wf-card">
+              <strong>1. 🔥 鐵板煎肉</strong>
+              <span>放上生肉排，等單面進度進入「金黃區」就點翻面，兩面煎好即可夾起備用！</span>
+            </div>
+            <div class="wf-card">
+              <strong>2. 🍟 附餐 ＆ 🥤 飲料</strong>
+              <span>按時撈起黃金薯條，並為客人裝滿可樂或檸檬汽水（注意別裝到滿出來）。</span>
+            </div>
+            <div class="wf-card">
+              <strong>3. 🍔 層層疊漢堡</strong>
+              <span>對照上方點單順序點擊食材堆疊，最後按「🔔 出餐」給客人評分賺小費！</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <canvas id="introBurgerCanvas" width="320" height="250" aria-label="立體漢堡預覽"></canvas>
+          <div class="preview-caption">雙層起司培根巨無霸等你親手堆疊！</div>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button class="diner-btn btn-primary btn-hero" id="btnStartCareer">▶ 開始營業挑戰（每日限時 ＋ 升級商店）</button>
+        <button class="diner-btn btn-gold btn-hero" id="btnStartSandbox">🧪 自由料理模式（無限時間練習）</button>
+      </div>
+
+      <div class="continue-row hidden" id="continueRow">
+        <button class="diner-btn btn-blue" id="btnContinueCareer"></button>
+        <button class="diner-btn btn-sm btn-danger" id="btnResetCareer">清除存檔</button>
+      </div>
+    </section>
+
+    <!-- Main Kitchen Simulator Screen -->
+    <div class="kitchen-shell hidden" id="kitchenShell">
+      <!-- Top HUD -->
+      <header class="hud-bar diner-panel">
+        <div class="hud-brand">
+          <span class="brand-burger">🍔</span>
+          <div>
+            <div class="hud-name">滋滋鐵板漢堡王</div>
+            <div class="hud-mode" id="hudModeLabel">營業第 1 天</div>
+          </div>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="m-pill">
+            <span>⏱️ 剩餘時間</span>
+            <strong id="hudTimer">02:00</strong>
+          </div>
+          <div class="m-pill">
+            <span>🪙 營收金幣</span>
+            <strong id="hudMoney">$0</strong>
+          </div>
+          <div class="m-pill">
+            <span>⭐ 今日評價</span>
+            <strong id="hudRating">5.0 ★</strong>
+          </div>
+          <div class="m-pill">
+            <span>🔥 完美連擊</span>
+            <strong id="hudCombo">x0</strong>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="diner-btn btn-sm btn-gold" id="btnOpenMarket">🛒 買食材</button>
+          <button class="diner-btn btn-sm" id="btnMute">🔊 音效開</button>
+          <button class="diner-btn btn-sm" id="btnHome">🏠 回大廳</button>
+          <button class="diner-btn btn-sm btn-danger" id="btnFinishShift">🌙 提前打烊</button>
+        </div>
+      </header>
+
+      <!-- Customer Order Tickets Strip -->
+      <section class="tickets-bar diner-panel">
+        <div class="tickets-head">
+          <h2>🧾 現場顧客點餐單（點擊切換目前製作的目標訂單）</h2>
+          <span class="status-note" id="kitchenNote">點選「放生肉排」開始煎第一塊漢堡肉吧！</span>
+        </div>
+        <div class="tickets-row" id="ticketsRow"></div>
+      </section>
+
+      <!-- Mobile Station Switcher (hidden on desktop, sticky on mobile) -->
+      <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="手機版工作站切換">
+        <button class="diner-btn mob-tab active" data-tab="grill">
+          🔥 鐵板 <span class="tab-dot hidden" id="dotGrill"></span>
+        </button>
+        <button class="diner-btn mob-tab" data-tab="sides">
+          🍟 附餐 <span class="tab-dot hidden" id="dotSides"></span>
+        </button>
+        <button class="diner-btn mob-tab" data-tab="assembly">
+          🍔 組裝出餐
+        </button>
+      </nav>
+
+      <!-- Three Stations Grid -->
+      <main class="stations-grid" data-active-tab="grill" id="stationsGrid">
+        <!-- Station 1: Sizzling Grill + Side Fryers/Soda -->
+        <section class="left-stations">
+          <div class="diner-panel station-card station-grill">
+            <div class="station-head">
+              <h2>🔥 鐵板煎台（3 烤位）</h2>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="chip-info" id="rawPattyBadge">生肉庫存：12 塊</span>
+                <span class="chip-info" id="warmPattyBadge">保溫熟肉：0 塊</span>
+              </div>
+            </div>
+            <canvas id="grillCanvas" width="460" height="195" aria-label="鐵板煎台即時畫面"></canvas>
+            <div class="grill-controls" id="grillControls"></div>
+          </div>
+
+          <div class="diner-panel station-card station-sides">
+            <div class="station-head">
+              <h2>🍟 油炸鍋 ＆ 🥤 汽水飲料機</h2>
+              <span class="chip-info">點擊或按住操作附餐</span>
+            </div>
+            <div class="sides-grid">
+              <div class="side-unit">
+                <div class="side-title">🍟 黃金脆薯</div>
+                <div class="side-meter">
+                  <div class="side-fill fry-fill" id="fryBar"></div>
+                  <div class="sweet-zone" style="left:65%;width:22%;"></div>
+                </div>
+                <div class="side-status" id="fryStatus">待機中（可下鍋）</div>
+                <div class="side-btns">
+                  <button class="diner-btn btn-sm btn-gold" id="btnFryAction">🔥 下鍋油炸</button>
+                </div>
+              </div>
+
+              <div class="side-unit">
+                <div class="side-title">🥤 氣泡飲料機</div>
+                <div class="side-meter">
+                  <div class="side-fill soda-fill" id="sodaBar"></div>
+                  <div class="sweet-zone" style="left:72%;width:20%;"></div>
+                </div>
+                <div class="side-status" id="sodaStatus">選好飲料按下裝杯</div>
+                <div class="side-btns">
+                  <button class="diner-btn btn-sm btn-danger" id="btnPourCola">🥤 可樂</button>
+                  <button class="diner-btn btn-sm btn-blue" id="btnPourLemon">🍋 檸檬汽水</button>
+                  <button class="diner-btn btn-sm btn-primary" id="btnStopSoda" disabled>⏹ 停止裝杯</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Station 2: 2.5D Burger Assembly & Serve -->
+        <section class="diner-panel station-card assembly-card">
+          <div class="station-head">
+            <h2>🍔 漢堡組裝台 ＆ 托盤</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="diner-btn btn-sm" id="btnUndoLayer">↩ 拿掉頂層</button>
+              <button class="diner-btn btn-sm btn-danger" id="btnTrashTray">🗑️ 丟棄重做</button>
+            </div>
+          </div>
+
+          <div class="assembly-stage">
+            <canvas id="burgerCanvas" width="360" height="270" aria-label="2.5D 漢堡組裝即時畫面"></canvas>
+            <div class="tray-extras" id="trayExtras">
+              <div class="extra-pill" id="trayFryPill">🍟 薯條：未放置</div>
+              <div class="extra-pill" id="trayDrinkPill">🥤 飲料：未放置</div>
+            </div>
+          </div>
+
+          <div class="ingredients-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>👇 點擊食材堆疊（顯示剩餘庫存）</span>
+            <button class="diner-btn btn-sm btn-gold" id="btnQuickMarket">🛒 補貨／買新食材</button>
+          </div>
+          <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+          <div class="serve-bar">
+            <button class="diner-btn btn-primary btn-serve" id="btnServe">🔔 搖鈴出餐給選中客人！</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Overlay (Day Summary, Shop Upgrades) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-window diner-panel" id="modalWindow"></div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
